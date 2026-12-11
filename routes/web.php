@@ -14,7 +14,7 @@ Route::middleware([TrackPublicVisit::class])->group(function () {
     Route::get('/', [HomeController::class, 'index']);
     Route::get('/video', [VideoController::class, 'index'])->name('video.index');
     Route::get('/keredaksian', [EditorialController::class, 'index'])->name('editorial.index');
-    Route::get('/post/{slug}', [PostController::class, 'show']);
+    Route::get('/post/{slug}', [PostController::class, 'show'])->where('slug', '.*');
     Route::get('/category/{slug}', [PostController::class, 'category']);
 });
 

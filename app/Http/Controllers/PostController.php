@@ -13,10 +13,17 @@ class PostController extends Controller
      */
     public function show($slug)
     {
-        // 1. Fetch post with category and author/user relationships
+        $decoded = urldecode((string) $slug);
+        $normalized = \Illuminate\Support\Str::slug($decoded);
+
+        // 1. Fetch post with category and author/user relationships (supports legacy slugs containing spaces/slashes)
         $post = Post::with(['category', 'user'])
-            ->where('slug', $slug)
             ->where('status', 'published')
+            ->where(function ($q) use ($slug, $decoded, $normalized) {
+                $q->where('slug', $slug)
+                  ->orWhere('slug', $decoded)
+                  ->orWhere('slug', $normalized);
+            })
             ->firstOrFail();
 
         // 2. Increment views count

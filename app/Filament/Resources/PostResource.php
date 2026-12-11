@@ -46,6 +46,7 @@ class PostResource extends Resource
                                     ->label('Slug')
                                     ->required()
                                     ->maxLength(255)
+                                    ->dehydrateStateUsing(fn (?string $state, Forms\Get $get) => Str::slug($state ?: (string) $get('title')))
                                     ->unique(Post::class, 'slug', ignoreRecord: true),
                                 NewsEditor::make('content')
                                     ->label('Content')

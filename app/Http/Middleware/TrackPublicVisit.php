@@ -17,8 +17,13 @@ class TrackPublicVisit
         $response = $next($request);
 
         try {
+            $userAgent = (string) $request->userAgent();
+            $isBot = (bool) preg_match('/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegrambot|twitterbot|curl|wget|python|headless/i', $userAgent);
+
             if (
                 $request->isMethod('GET')
+                && $response->getStatusCode() < 400
+                && !$isBot
                 && !$request->expectsJson()
                 && !str_starts_with($request->path(), 'admin')
                 && !str_starts_with($request->path(), 'livewire')

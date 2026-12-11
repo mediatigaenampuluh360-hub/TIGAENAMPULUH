@@ -33,6 +33,24 @@ class Post extends Model
     protected static function booted()
     {
         static::saving(function ($post) {
+            // Always sanitize slug so spaces, slashes (/), or special chars never cause 404
+            $baseSlug = \Illuminate\Support\Str::slug($post->slug ?: $post->title);
+            if ($baseSlug === '') {
+                $baseSlug = 'berita-' . now()->format('YmdHis');
+            }
+            $baseSlug = \Illuminate\Support\Str::limit($baseSlug, 240, '');
+            $candidate = $baseSlug;
+            $counter = 2;
+            while (
+                static::where('slug', $candidate)
+                    ->when($post->exists, fn ($q) => $q->where('id', '!=', $post->id))
+                    ->exists()
+            ) {
+                $candidate = \Illuminate\Support\Str::limit($baseSlug, 230, '') . '-' . $counter;
+                $counter++;
+            }
+            $post->slug = $candidate;
+
             if ($post->status === 'published' && !$post->published_at) {
                 $post->published_at = now();
             }
