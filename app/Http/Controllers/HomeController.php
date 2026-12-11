@@ -48,7 +48,7 @@ class HomeController extends Controller
             $allPublishedPosts = $query->get();
             $headline = null;
             $heroSlides = collect();
-            $tickerPosts = Post::with('category')->where('status', 'published')->orderBy('published_at', 'desc')->take(10)->get();
+            $tickerPosts = Post::with('category')->where('status', 'published')->orderBy('published_at', 'desc')->take(5)->get();
             $sideHeadlines = collect();
             $latestGrid = collect();
             $posts = $allPublishedPosts;
@@ -56,7 +56,7 @@ class HomeController extends Controller
             $allPublishedPosts = $query->get();
             $headline = $allPublishedPosts->first();
             $heroSlides = $allPublishedPosts->take(5)->values();
-            $tickerPosts = $allPublishedPosts->take(10)->values();
+            $tickerPosts = $heroSlides;
             $sideHeadlines = $allPublishedPosts->slice(1, 4);
             $latestGrid = $allPublishedPosts->slice(5, 4);
             if ($latestGrid->count() < 4 && $allPublishedPosts->count() > 1) {

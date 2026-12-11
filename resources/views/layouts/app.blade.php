@@ -212,7 +212,7 @@
             align-items: center;
             white-space: nowrap;
             will-change: transform;
-            animation: t360-marquee 34s linear infinite;
+            animation: t360-marquee 70s linear infinite;
         }
         .t360-ticker-wrap:hover .t360-ticker-track {
             animation-play-state: paused;

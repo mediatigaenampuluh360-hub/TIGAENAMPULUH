@@ -31,17 +31,15 @@
                 <span>BREAKING 360°</span>
             </div>
             <div class="relative overflow-hidden flex-grow py-2">
-                <div class="t360-ticker-track text-xs sm:text-[13px] font-medium text-gray-100">
+                <div class="t360-ticker-track text-xs sm:text-[13px] font-medium text-gray-100"
+                     style="animation-duration: {{ max(40, $tickerPosts->count() * 14) }}s;">
                     @for($repeat = 0; $repeat < 2; $repeat++)
                         @foreach($tickerPosts as $tk)
                             <a href="/post/{{ $tk->slug }}" class="inline-flex items-center hover:text-red-300 transition-colors mx-5">
                                 <span class="bg-white/15 text-red-300 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded mr-2">
                                     {{ strtoupper($tk->category->name ?? 'BERITA') }}
                                 </span>
-                                <strong class="text-white mr-1.5">{{ $tk->title }}</strong>
-                                @if(!empty($tk->clean_excerpt))
-                                    <span class="text-gray-400">— {{ Str::limit($tk->clean_excerpt, 75) }}</span>
-                                @endif
+                                <strong class="text-white">{{ $tk->title }}</strong>
                             </a>
                             <span class="text-brand-red font-bold">•</span>
                         @endforeach
