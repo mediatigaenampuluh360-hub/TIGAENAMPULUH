@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use Filament\Widgets\Widget;
+
+class WelcomeBannerWidget extends Widget
+{
+    protected static string $view = 'filament.widgets.welcome-banner';
+
+    protected static bool $isLazy = false;
+
+    protected static ?int $sort = 1;
+
+    protected int | string | array $columnSpan = 'full';
+}
