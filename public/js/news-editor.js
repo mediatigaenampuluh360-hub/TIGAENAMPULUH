@@ -249,9 +249,18 @@
                         if (res.ok && res.url) {
                             const safeUrl = this.escapeHtml(res.url);
                             const safeName = this.escapeHtml(res.name || 'Media Berita');
-                            if (type === 'image') {
+                            const isImage = res.type === 'image'
+                                || type === 'image'
+                                || (file.type && file.type.startsWith('image/'))
+                                || /\.(jpe?g|png|gif|webp|avif|bmp)(\?.*)?$/i.test(res.url);
+                            const isVideo = res.type === 'video'
+                                || type === 'video'
+                                || (file.type && file.type.startsWith('video/'))
+                                || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(res.url);
+
+                            if (isImage) {
                                 this.insertHtmlAtCursor('<figure style="margin:14px 0;"><img src="' + safeUrl + '" alt="' + safeName + '" style="max-width:100%;height:auto;border-radius:10px;display:block;" /></figure><p><br></p>');
-                            } else if (type === 'video') {
+                            } else if (isVideo) {
                                 this.insertHtmlAtCursor('<div style="margin:16px 0;border-radius:10px;overflow:hidden;background:#000;"><video controls preload="metadata" style="width:100%;max-height:420px;display:block;"><source src="' + safeUrl + '" type="video/mp4"></video></div><p><br></p>');
                             } else {
                                 this.insertHtmlAtCursor('<p><a href="' + safeUrl + '" target="_blank" style="color:#C41E22;font-weight:600;text-decoration:underline;">Lampiran: ' + safeName + '</a></p>');

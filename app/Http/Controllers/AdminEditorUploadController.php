@@ -21,20 +21,32 @@ class AdminEditorUploadController extends Controller
         $request->validate(['file' => $rules]);
 
         $file = $request->file('file');
-        $folder = match ($type) {
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        $mime = strtolower((string) $file->getMimeType());
+
+        $resolvedType = $type;
+        if ($type === 'attachment') {
+            if (str_starts_with($mime, 'image/') || in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp'], true)) {
+                $resolvedType = 'image';
+            } elseif (str_starts_with($mime, 'video/') || in_array($ext, ['mp4', 'mov', 'avi', 'mkv', 'webm', 'ogg'], true)) {
+                $resolvedType = 'video';
+            }
+        }
+
+        $folder = match ($resolvedType) {
             'video' => 'news-videos',
-            'attachment' => 'news-attachments',
-            default => 'news-content-images',
+            'image' => 'news-content-images',
+            default => 'news-attachments',
         };
 
-        $safeName = now()->format('YmdHis') . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+        $safeName = now()->format('YmdHis') . '_' . Str::random(8) . '.' . $ext;
         $path = $file->storeAs($folder, $safeName, 'public');
 
         return response()->json([
             'ok' => true,
-            'url' => asset('storage/' . $path),
+            'url' => '/storage/' . $path,
             'name' => $file->getClientOriginalName(),
-            'type' => $type,
+            'type' => $resolvedType,
         ]);
     }
 }

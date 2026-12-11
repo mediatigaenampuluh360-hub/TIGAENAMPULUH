@@ -69,9 +69,14 @@ class Post extends Model
             }
         }
 
-        // Fallback to first inline photo inside Content if present
-        if (!empty($this->content) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->content, $m)) {
-            return $m[1];
+        // Fallback to first inline photo or image attachment link inside Content if present
+        if (!empty($this->content)) {
+            if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->content, $m)) {
+                return preg_replace('#^https?://[^/]+(/storage/)#i', '$1', $m[1]);
+            }
+            if (preg_match('/<a\b[^>]*href=["\']([^"\']+\.(?:jpe?g|png|gif|webp|avif)(?:\?[^"\']*)?)["\']/i', $this->content, $m)) {
+                return preg_replace('#^https?://[^/]+(/storage/)#i', '$1', $m[1]);
+            }
         }
 
         return 'https://images.unsplash.com/photo-1555899434-94d1368aa7af?q=80&w=1200&auto=format&fit=crop';
@@ -182,6 +187,19 @@ class Post extends Model
             $html
         );
 
+        // 2b. Convert image attachment links <a href="...(.jpg|.jpeg|.png|.webp|.gif|.avif)">...</a> into inline responsive photos
+        $html = preg_replace_callback(
+            '/(?:<p[^>]*>\s*)?<a\b[^>]*href=["\']([^"\']+\.(?:jpe?g|png|gif|webp|avif)(?:\?[^"\']*)?)["\'][^>]*>(.*?)<\/a>(?:\s*<\/p>)?/is',
+            function ($m) {
+                $rawSrc = preg_replace('#^https?://[^/]+(/storage/)#i', '$1', $m[1]);
+                $src = htmlspecialchars($rawSrc, ENT_QUOTES, 'UTF-8');
+                $label = trim(strip_tags($m[2]));
+                $alt = htmlspecialchars(preg_replace('/^Lampiran:\s*/i', '', $label) ?: ($this->title ?? 'Foto Berita'), ENT_QUOTES, 'UTF-8');
+                return '<figure class="my-6"><img src="' . $src . '" alt="' . $alt . '" class="w-full h-auto rounded-xl shadow-sm block" loading="lazy"></figure>';
+            },
+            $html
+        );
+
         // 3. Convert plain-text YouTube URLs not already inside src/href into responsive YouTube embed
         $html = preg_replace_callback(
             '/(?<!["\'=>])https?:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})[^\s<"]*/i',
@@ -201,6 +219,9 @@ class Post extends Model
             },
             $html
         );
+
+        // 5. Normalize absolute /storage/ media URLs to root-relative /storage/... so HTTP/HTTPS never breaks images/videos
+        $html = preg_replace('#(src=["\'])https?://[^/"\']+(/storage/[^"\']+["\'])#i', '$1$2', $html);
 
         return $html;
     }

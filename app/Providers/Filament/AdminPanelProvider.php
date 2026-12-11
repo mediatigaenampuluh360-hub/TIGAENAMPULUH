@@ -95,7 +95,7 @@ class AdminPanelProvider extends PanelProvider
                         }
                     </style>
                     <link rel="stylesheet" href="/css/news-editor.css?v=2">
-                    <script src="/js/news-editor.js?v=2"></script>
+                    <script src="/js/news-editor.js?v=3"></script>
                 ')
             )
             ->renderHook(
