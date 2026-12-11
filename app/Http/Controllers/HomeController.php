@@ -58,22 +58,12 @@ class HomeController extends Controller
             $heroSlides = $allPublishedPosts->take(5)->values();
             $tickerPosts = $heroSlides;
             $sideHeadlines = $allPublishedPosts->slice(1, 4);
-            $latestGrid = $allPublishedPosts->slice(5, 4);
-            if ($latestGrid->count() < 4 && $allPublishedPosts->count() > 1) {
-                $latestGrid = $allPublishedPosts->slice(0, 4);
-            }
-            $posts = $allPublishedPosts->slice(4, 6);
-            if ($posts->isEmpty() && $allPublishedPosts->count() > 0) {
-                $posts = $allPublishedPosts->take(6);
-            }
+            $latestGrid = $allPublishedPosts->take(4)->values();
+            $posts = $allPublishedPosts->take(6)->values();
         }
 
-        // 4. Fetch popular posts (top 5 by views_count)
-        $popular = Post::with('category')
-            ->where('status', 'published')
-            ->orderBy('views_count', 'desc')
-            ->take(5)
-            ->get();
+        // 4. Fetch popular posts (blend newest headline articles + top viewed so fresh news enters TERPOPULER 360°)
+        $popular = Post::terpopuler(5);
 
         // 5. Fetch 360 Opini spotlight
         $opinionSpotlight = Post::with('category')

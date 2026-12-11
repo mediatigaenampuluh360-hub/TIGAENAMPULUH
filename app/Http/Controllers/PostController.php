@@ -41,11 +41,7 @@ class PostController extends Controller
             ->get();
 
         // 5. Fetch popular posts for sidebar
-        $popular = Post::with('category')
-            ->where('status', 'published')
-            ->orderBy('views_count', 'desc')
-            ->take(5)
-            ->get();
+        $popular = Post::terpopuler(5);
 
         return view('pages.show', compact('post', 'categories', 'relatedPosts', 'popular'));
     }
@@ -69,11 +65,7 @@ class PostController extends Controller
             ->paginate(10); // Standard pagination
 
         // 4. Fetch popular posts for sidebar
-        $popular = Post::with('category')
-            ->where('status', 'published')
-            ->orderBy('views_count', 'desc')
-            ->take(5)
-            ->get();
+        $popular = Post::terpopuler(5);
 
         return view('pages.category', compact('category', 'categories', 'posts', 'popular'));
     }

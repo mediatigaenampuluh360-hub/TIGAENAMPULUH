@@ -244,6 +244,27 @@ class Post extends Model
         return $html;
     }
 
+    public static function terpopuler(int $limit = 5)
+    {
+        $latest = static::with('category')
+            ->where('status', 'published')
+            ->orderByDesc('published_at')
+            ->take(min(3, $limit))
+            ->get();
+
+        $mostViewed = static::with('category')
+            ->where('status', 'published')
+            ->orderByDesc('views_count')
+            ->orderByDesc('published_at')
+            ->take($limit + 3)
+            ->get();
+
+        return $latest->concat($mostViewed)
+            ->unique('id')
+            ->take($limit)
+            ->values();
+    }
+
     public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Category::class);
